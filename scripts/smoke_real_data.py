@@ -1,6 +1,6 @@
 """End-to-end smoke check against cached real public FRED histories.
 
-This is deliberately cache-first: it proves the checked-in downloaded data can run
+This is deliberately cache-first: it proves downloaded data kept out of Git can run
 offline through the normal analytics entry point. It does not refresh data.
 """
 from __future__ import annotations

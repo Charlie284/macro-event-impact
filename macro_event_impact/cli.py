@@ -10,6 +10,9 @@ from .data import DEFAULT_SERIES, fetch_fred_series
 from .reporting import markdown_report, write_csvs
 
 
+FIXTURES = Path(__file__).resolve().parents[1] / "data" / "fixtures"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="macro-event-lab", description="Descriptive macro event impact analysis on local/public historical data")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -32,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--allow-extended-hours", action="store_true")
     analyze.add_argument("--out-dir", default="reports/latest")
     analyze.add_argument("--report", default=None)
+    demo = sub.add_parser("demo", help="run the offline synthetic daily and intraday example")
+    demo.add_argument("--out-dir", default="reports/demo")
     return parser
 
 
@@ -50,6 +55,18 @@ def main(argv: list[str] | None = None) -> int:
         result = {series: str(fetch_fred_series(series, args.start, args.end, args.cache_dir)) for series in args.series}
         print(json.dumps(result, indent=2))
         return 0
+
+    demo = args.command == "demo"
+    if demo:
+        # Use the same validation and analysis path as a custom research run.
+        args = build_parser().parse_args([
+            "analyze", "--events", str(FIXTURES / "synthetic_intraday_events.csv"),
+            "--assets", f"SYNTH={FIXTURES / 'synthetic_daily.csv'}",
+            "--pre-days", "1", "--post-days", "1",
+            "--intraday", f"SYNTH={FIXTURES / 'synthetic_intraday.csv'}",
+            "--out-dir", args.out_dir,
+        ])
+        print("Synthetic demo: simulated prices and events; not market observations.")
 
     assets = [_parse_asset(x) for x in args.assets]
     daily = daily_event_metrics(
@@ -75,7 +92,12 @@ def main(argv: list[str] | None = None) -> int:
     paths = write_csvs(daily, ca, args.out_dir, intraday=intraday, rankings=rankings)
     report_path = Path(args.report) if args.report else Path(args.out_dir) / "report.md"
     provenance = "Assets: " + ", ".join(f"{a.asset_id}={a.path}" for a in assets) + f". Events: {args.events}."
-    markdown_report(daily, ca, report_path, rankings=rankings, provenance=provenance)
+    if demo:
+        provenance = "Synthetic fixtures only: data/fixtures/synthetic_daily.csv, synthetic_intraday.csv, and synthetic_intraday_events.csv."
+    markdown_report(
+        daily, ca, report_path, rankings=rankings, provenance=provenance,
+        title="Synthetic macro event demo" if demo else "Macro Event Impact Lab report",
+    )
     print(f"wrote {paths['daily']}")
     print(f"wrote {paths['cross_asset']}")
     print(f"wrote {paths['rankings']}")

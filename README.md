@@ -13,7 +13,18 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Populate the local FRED cache before running the real-data example and smoke test:
+Try the **synthetic offline demo**. After dependencies are installed, it needs no network, account, or downloaded prices:
+
+```bash
+.venv/bin/python -m macro_event_impact demo
+.venv/bin/streamlit run macro_event_impact/dashboard.py --server.address 127.0.0.1
+```
+
+The CLI writes daily and intraday CSVs and a Markdown report to `reports/demo/`. Its synthetic FOMC event reaches a 0.5% price-change threshold in 10 minutes. These numbers are fixtures, not market observations. Open the local URL printed by Streamlit (usually `http://127.0.0.1:8501`); the dashboard defaults to **Synthetic demo** on a clean checkout.
+
+### Optional: real data
+
+Populate the local FRED cache before running the real-data example or smoke test:
 
 ```bash
 .venv/bin/python -m macro_event_impact fetch \
@@ -35,22 +46,23 @@ Run the full 2024 example offline after fetching. Replace the date in each filen
   --report reports/example_report.md
 ```
 
-Launch the local dashboard:
-
-```bash
-.venv/bin/streamlit run macro_event_impact/dashboard.py
-```
-
-Then open the local URL printed by Streamlit (normally `http://localhost:8501`). The dashboard uses the cached CSVs by default and also accepts uploaded events/daily CSVs.
+Select **Local cache or CSVs** in the dashboard to use fetched data or upload your own events and daily price CSVs.
 
 ## Tests and smoke check
 
 ```bash
 .venv/bin/python -m pytest -q
+```
+
+The default tests use bundled fixtures only. The real-data test is skipped unless explicitly enabled. Once you have fetched the cache above, run:
+
+```bash
+RUN_REAL_DATA_SMOKE=1 .venv/bin/python -m pytest -q
+# Or run just the smoke script and generate its report:
 .venv/bin/python scripts/smoke_real_data.py
 ```
 
-The smoke check is cache-first and offline. It uses one real public macro event (the September 18, 2024 FOMC statement) and three public FRED histories (`SP500`, `NASDAQCOM`, `DEXUSEU`). It writes `reports/smoke_real_data/smoke_result.json`, CSVs, and a small report.
+The real-data smoke check reads the local cache and does not download anything. It uses one real public macro event (the September 18, 2024 FOMC statement) and three public FRED histories (`SP500`, `NASDAQCOM`, `DEXUSEU`). It writes `reports/smoke_real_data/smoke_result.json`, CSVs, and a small report.
 
 ## CLI reference
 
@@ -167,7 +179,7 @@ Overlapping windows are labeled. They are included by default because excluding 
 - Download endpoint pattern: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=SERIES`
 - FRED terms: https://fred.stlouisfed.org/legal/terms/
 
-Access was verified in this environment on 2026-12-06. The cache files are dated in their filenames and have metadata sidecars. FRED permits no-cost access for personal, educational, and non-commercial research subject to its full terms. `SP500` and `NASDAQCOM` are marked by FRED as copyrighted, pre-approval-required series owned by third parties. This local personal-research cache is not permission to redistribute or commercialize the data. `DEXUSEU` is a Federal Reserve series. Keep this project local unless you have confirmed redistribution rights. The cached range is 2023-12-01 through 2025-01-15, downloaded on 2026-12-06.
+Access was verified in this environment on 2026-12-06. The cache files are dated in their filenames and have metadata sidecars. FRED permits no-cost access for personal, educational, and non-commercial research subject to its full terms. `SP500` and `NASDAQCOM` are marked by FRED as copyrighted, pre-approval-required series owned by third parties. This local personal-research cache is not permission to redistribute or commercialize the data. `DEXUSEU` is a Federal Reserve series. Do not redistribute those cached observations or publish derived outputs unless the applicable data terms allow it. The cached range is 2023-12-01 through 2025-01-15, downloaded on 2026-12-06.
 
 ### Event times
 
@@ -181,22 +193,7 @@ Stooq was probed as a possible source but this environment received a JavaScript
 
 ## Offline behavior and graceful failure
 
-After cache files exist, analysis, tests, reports, and the dashboard run offline. If a fetch fails and no matching cache exists, the CLI exits with a clear error instead of fabricating data. If a fetch fails and matching cache exists, the cache is used. Synthetic fixtures are confined to `data/fixtures/synthetic_*` and are labeled synthetic in their source URLs.
-
-## Verification results
-
-Run in this workspace; raw outputs are saved under `reports/`:
-
-```text
-pytest: 13 passed (reports/pytest_results.txt)
-real-data smoke: pass, 3/3 complete windows for FOMC_2024_09_18 across SP500, NASDAQCOM, and DEXUSEU (reports/smoke_real_data/smoke_result.json)
-CLI example: 60/60 complete daily event/asset windows (reports/example/daily_event_metrics.csv)
-intraday CLI fixture: pass; synthetic threshold hit at 10 minutes (reports/intraday_cli_check.txt)
-dashboard AppTest: 0 exceptions, 0 errors, 3 dataframes, 2 Plotly charts (reports/dashboard_apptest.txt)
-dashboard browser check: title, metrics, cross-asset table, and first event visible; no page or console errors (reports/dashboard_browser_check.txt)
-```
-
-The generated example report is `reports/example_report.md`; its input metrics and cross-asset summary are in `reports/example/`. A real browser render is saved at `reports/dashboard_screenshot.png`. Source-access verification is saved at `reports/source_access_check.txt`.
+The bundled demo and default tests run without a market-data cache. Real-data analysis runs offline once input CSVs are present. When a fetch fails, the CLI uses a matching cached snapshot if one exists and exits with an error otherwise; it never substitutes synthetic prices for real data. Synthetic inputs are labeled and stored separately as `data/fixtures/synthetic_*`.
 
 ## Known limitations
 
@@ -207,3 +204,7 @@ The generated example report is `reports/example_report.md`; its input metrics a
 - The dashboard covers daily analysis. Intraday threshold measurement is currently CLI-only.
 - Daily CSVs do not carry an asset-session timezone. The app maps events using the event timezone and US regular-session clock, then aligns to the asset's next observed dated row. That is appropriate for the included US index/noon-rate examples; for non-US assets, prepare dates carefully or use intraday data.
 - No lookahead is intentionally introduced: event alignment uses the scheduled timestamp and trading calendar position, and all returns are observed close-to-close values. Missing observations are omitted rather than filled.
+
+## License
+
+Project code is [MIT licensed](LICENSE). Downloaded third-party data is not covered by this license.

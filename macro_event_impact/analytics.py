@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 import pandas as pd
 
@@ -13,7 +14,7 @@ from .schema import infer_bar_gap_flags, load_daily_csv, load_events, load_intra
 @dataclass(frozen=True)
 class AssetSpec:
     asset_id: str
-    path: Path
+    path: Path | BinaryIO
 
 
 def _roll_event_position(dates: list, nominal_date) -> int | None:
@@ -22,7 +23,7 @@ def _roll_event_position(dates: list, nominal_date) -> int | None:
 
 
 def daily_event_metrics(
-    events_csv: str | Path,
+    events_csv: str | Path | BinaryIO,
     assets: list[AssetSpec],
     *,
     pre_days: int = 5,

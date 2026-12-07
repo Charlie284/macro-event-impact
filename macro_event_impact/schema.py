@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import time, timedelta
 from pathlib import Path
+from typing import BinaryIO
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pandas as pd
@@ -30,12 +31,14 @@ def _missing(required: set[str], frame: pd.DataFrame, name: str) -> None:
         raise SchemaError(f"{name} is missing required columns: {sorted(missing)}")
 
 
-def load_events(path: str | Path) -> Events:
+def load_events(path: str | Path | BinaryIO) -> Events:
     """Load event timestamps with explicit IANA time zones.
 
     Required CSV columns: event_id,event_type,timestamp,timezone,label,source_url.
     `timestamp` is local wall time in the row's IANA zone (YYYY-MM-DD HH:MM:SS).
     """
+    if hasattr(path, "seek"):
+        path.seek(0)
     frame = pd.read_csv(path)
     _missing(EVENT_COLUMNS, frame, "events CSV")
     if frame.empty:
@@ -61,7 +64,9 @@ def load_events(path: str | Path) -> Events:
     return Events(frame.sort_values("event_utc").reset_index(drop=True))
 
 
-def load_daily_csv(path: str | Path) -> pd.DataFrame:
+def load_daily_csv(path: str | Path | BinaryIO) -> pd.DataFrame:
+    if hasattr(path, "seek"):
+        path.seek(0)
     frame = pd.read_csv(path)
     _missing(DAILY_COLUMNS, frame, "daily price CSV")
     out = frame.copy()

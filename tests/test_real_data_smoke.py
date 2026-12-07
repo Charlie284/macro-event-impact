@@ -2,9 +2,17 @@
 
 The CSV inputs are dated downloads from public FRED series, not synthetic fixtures.
 """
+import os
 from pathlib import Path
 
+import pytest
+
 from macro_event_impact.analytics import AssetSpec, daily_event_metrics
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("RUN_REAL_DATA_SMOKE") != "1",
+    reason="opt-in cached FRED test; follow README to populate the cache",
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

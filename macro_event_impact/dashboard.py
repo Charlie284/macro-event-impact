@@ -22,35 +22,45 @@ st.title("Macro Event Impact Lab")
 st.caption("Descriptive historical event windows only — no causal claims, no trading or order functionality.")
 
 root = PROJECT_ROOT
-default_events = root / "data" / "fixtures" / "macro_events_2024.csv"
+fixtures = root / "data" / "fixtures"
+default_events = fixtures / "macro_events_2024.csv"
 default_cache = root / "data" / "cache"
+cache_by_series: dict[str, Path] = {}
+for cached in sorted(default_cache.glob("*.csv"), key=lambda path: (path.stat().st_mtime_ns, path.name)):
+    if not cached.name.endswith(".raw.csv"):
+        cache_by_series[cached.name.split("_", 1)[0]] = cached
 
 with st.sidebar:
     st.header("Inputs")
-    event_file = st.file_uploader("Events CSV", type=["csv"])
-    event_path = default_events if event_file is None else event_file
-    uploads = st.file_uploader("Daily asset CSV files (date,close)", type=["csv"], accept_multiple_files=True)
+    source = st.radio(
+        "Data source", ["Synthetic demo", "Local cache or CSVs"],
+        index=int(bool(cache_by_series)),
+    )
+    is_demo = source == "Synthetic demo"
+    if not is_demo:
+        event_file = st.file_uploader("Events CSV", type=["csv"])
+        uploads = st.file_uploader("Daily asset CSV files (date,close)", type=["csv"], accept_multiple_files=True)
     pre_days = st.slider("Pre-event trading days", 1, 20, 5)
     post_days = st.slider("Post-event trading days", 1, 20, 5)
     exclude = st.checkbox("Exclude overlapping event windows", value=False)
 
 try:
-    assets: list[AssetSpec] = []
-    if uploads:
-        tmp = root / ".streamlit_uploads"
-        tmp.mkdir(exist_ok=True)
-        for upload in uploads:
-            path = tmp / upload.name
-            path.write_bytes(upload.getbuffer())
-            assets.append(AssetSpec(Path(upload.name).stem.upper(), path))
+    if is_demo:
+        st.warning("Synthetic demo: the prices and events below are simulated, not market observations.")
+        event_path = fixtures / "synthetic_events.csv"
+        assets = [AssetSpec("SYNTH", fixtures / "synthetic_daily.csv")]
     else:
-        cached = sorted(default_cache.glob("*.csv"))
-        cached = [p for p in cached if not p.name.endswith(".raw.csv")]
-        assets = [AssetSpec(p.name.split("_", 1)[0], p) for p in cached]
-
-    if not assets:
-        st.warning("No cached or uploaded assets found. Run the fetch command shown in the README, or upload CSV files.")
-        st.stop()
+        event_path = default_events if event_file is None else event_file
+        if uploads:
+            # Read uploads in memory. A filename is a label, not a filesystem path.
+            assets = [AssetSpec(Path(upload.name).stem.upper(), upload) for upload in uploads]
+            if len({asset.asset_id for asset in assets}) != len(assets):
+                raise ValueError("Daily CSV filenames must have distinct asset names.")
+        else:
+            assets = [AssetSpec(series, path) for series, path in sorted(cache_by_series.items())]
+        if not assets:
+            st.warning("No cached or uploaded assets found. Download data, upload CSV files, or select Synthetic demo.")
+            st.stop()
     daily = daily_event_metrics(event_path, assets, pre_days=pre_days, post_days=post_days, exclude_overlaps=exclude)
     ca = cross_asset_summary(daily)
     rankings = rank_daily_events(daily)
