@@ -1,0 +1,2 @@
+event_id,event_type,timestamp,timezone,label,source_url
+FOMC_2024_09_18,FOMC,2024-09-18 14:00:00,America/New_York,FOMC statement September 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm

@@ -1,0 +1,2 @@
+event_id,event_type,timestamp,timezone,label,source_url
+SYNTH_FOMC_INTRADAY,FOMC,2024-01-10 14:00:00,America/New_York,Synthetic FOMC intraday timing fixture,synthetic-fixture

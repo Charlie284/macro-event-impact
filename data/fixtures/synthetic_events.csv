@@ -1,0 +1,6 @@
+event_id,event_type,timestamp,timezone,label,source_url
+PREMKT,CPI,2024-01-10 08:30:00,America/New_York,Synthetic premarket event,synthetic-fixture
+AFTER,FOMC,2024-01-10 17:00:00,America/New_York,Synthetic after-close event,synthetic-fixture
+WEEKEND,CPI,2024-01-13 10:00:00,America/New_York,Synthetic weekend event,synthetic-fixture
+OVERLAP_A,FOMC,2024-01-10 14:00:00,America/New_York,Synthetic overlap A,synthetic-fixture
+OVERLAP_B,CPI,2024-01-12 08:30:00,America/New_York,Synthetic overlap B,synthetic-fixture

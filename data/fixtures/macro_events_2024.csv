@@ -1,0 +1,21 @@
+event_id,event_type,timestamp,timezone,label,source_url
+CPI_2024_01_11,CPI,2024-01-11 08:30:00,America/New_York,CPI December 2023 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_01_31,FOMC,2024-01-31 14:00:00,America/New_York,FOMC statement January 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm
+CPI_2024_02_13,CPI,2024-02-13 08:30:00,America/New_York,CPI January 2024 release,https://www.bls.gov/schedule/2024/home.htm
+CPI_2024_03_12,CPI,2024-03-12 08:30:00,America/New_York,CPI February 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_03_20,FOMC,2024-03-20 14:00:00,America/New_York,FOMC statement March 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm
+CPI_2024_04_10,CPI,2024-04-10 08:30:00,America/New_York,CPI March 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_05_01,FOMC,2024-05-01 14:00:00,America/New_York,FOMC statement May 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm
+CPI_2024_05_15,CPI,2024-05-15 08:30:00,America/New_York,CPI April 2024 release,https://www.bls.gov/schedule/2024/home.htm
+CPI_2024_06_12,CPI,2024-06-12 08:30:00,America/New_York,CPI May 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_06_12,FOMC,2024-06-12 14:00:00,America/New_York,FOMC statement June 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm
+CPI_2024_07_11,CPI,2024-07-11 08:30:00,America/New_York,CPI June 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_07_31,FOMC,2024-07-31 14:00:00,America/New_York,FOMC statement July 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm
+CPI_2024_08_14,CPI,2024-08-14 08:30:00,America/New_York,CPI July 2024 release,https://www.bls.gov/schedule/2024/home.htm
+CPI_2024_09_11,CPI,2024-09-11 08:30:00,America/New_York,CPI August 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_09_18,FOMC,2024-09-18 14:00:00,America/New_York,FOMC statement September 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm
+CPI_2024_10_10,CPI,2024-10-10 08:30:00,America/New_York,CPI September 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_11_07,FOMC,2024-11-07 14:00:00,America/New_York,FOMC statement November 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm
+CPI_2024_11_13,CPI,2024-11-13 08:30:00,America/New_York,CPI October 2024 release,https://www.bls.gov/schedule/2024/home.htm
+CPI_2024_12_11,CPI,2024-12-11 08:30:00,America/New_York,CPI November 2024 release,https://www.bls.gov/schedule/2024/home.htm
+FOMC_2024_12_18,FOMC,2024-12-18 14:00:00,America/New_York,FOMC statement December 2024,https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm
